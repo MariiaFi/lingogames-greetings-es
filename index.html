@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Испанские приветствия</title>
+    <style>
+        :root {
+            /* Цвета испанского флага в мягких тонах */
+            --primary-red: #da121a;
+            --primary-yellow: #f1bf00;
+            --bg-color: #fdfdfd;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --success: #27ae60;
+            --error: #d63031;
+            
+            /* Размеры */
+            --safe-top: env(safe-area-inset-top, 20px);
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            line-height: 1.4;
+            touch-action: manipulation;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 520px;
+            padding: var(--safe-top) 20px var(--safe-bottom);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: clamp(20px, 5vw, 40px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Текстовые элементы */
+        h1 {
+            font-size: clamp(1.5rem, 6vw, 2.2rem);
+            color: var(--primary-red);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 4vw, 1.1rem);
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .progress {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--primary-yellow);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .phrase-display {
+            font-size: clamp(1.8rem, 8vw, 2.8rem);
+            font-weight: 800;
+            margin: 20px 0 40px;
+            color: var(--text-main);
+        }
+
+        /* Кнопки и варианты */
+        .options-grid {
+            display: grid;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn-option {
+            background: #f1f2f6;
+            border: 2px solid transparent;
+            border-radius: var(--radius);
+            padding: 16px;
+            font-size: clamp(1rem, 4vw, 1.1rem);
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            width: 100%;
+            min-height: 60px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-option:active {
+            transform: scale(0.98);
+            background: #dfe4ea;
+        }
+
+        .btn-option.correct {
+            background-color: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .btn-option.wrong {
+            background-color: var(--error);
+            color: white;
+            border-color: var(--error);
+        }
+
+        /* Главные кнопки */
+        .btn-primary {
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 18px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 4px 15px rgba(218, 18, 26, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        /* Уведомления */
+        .feedback-area {
+            min-height: 80px;
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-msg {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .correct-text { color: var(--success); }
+        .wrong-text { color: var(--error); }
+
+        .hidden { display: none !important; }
+
+        /* Анимация */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate { animation: fadeIn 0.4s ease forwards; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="start-screen" class="container animate">
+        <h1>Испанские приветствия</h1>
+        <p class="subtitle">Выучи базовые фразы для общения. Выбери правильный перевод!</p>
+        <button class="btn-primary" onclick="game.start()">Начать</button>
+    </div>
+
+    <div id="game-screen" class="container hidden">
+        <span class="progress" id="progress-text">Вопрос 1 из 12</span>
+        <div class="phrase-display" id="es-phrase">Hola</div>
+        
+        <div class="options-grid" id="options-container">
+            </div>
+
+        <div class="feedback-area" id="feedback-area">
+            <div id="feedback-msg" class="feedback-msg"></div>
+            <div id="correct-answer-info" style="font-size: 0.9rem; color: var(--text-muted);"></div>
+        </div>
+
+        <button id="next-btn" class="btn-primary" onclick="game.next()" disabled>Дальше</button>
+    </div>
+
+    <div id="result-screen" class="container hidden">
+        <h1>Результат</h1>
+        <div class="phrase-display" id="final-score">0 из 12</div>
+        <p class="subtitle" id="result-text">Отлично поработали!</p>
+        <button class="btn-primary" onclick="game.start()">Сыграть ещё раз</button>
+    </div>
+</div>
+
+<script>
+    const dictionary = [
+        { es: "Hola", ru: "Привет" },
+        { es: "Buenos días", ru: "Доброе утро" },
+        { es: "Buenas tardes", ru: "Добрый день" },
+        { es: "Buenas noches", ru: "Добрый вечер / Спокойной ночи" },
+        { es: "Adiós", ru: "До свидания" },
+        { es: "Hasta luego", ru: "До скорого" },
+        { es: "¿Cómo estás?", ru: "Как дела?" },
+        { es: "Mucho gusto", ru: "Приятно познакомиться" },
+        { es: "Gracias", ru: "Спасибо" },
+        { es: "Por favor", ru: "Пожалуйста" },
+        { es: "Perdón", ru: "Извини" },
+        { es: "Disculpe", ru: "Извините (вежливо)" }
+    ];
+
+    const game = {
+        currentIdx: 0,
+        score: 0,
+        isAnswered: false,
+        shuffledList: [],
+
+        start() {
+            this.currentIdx = 0;
+            this.score = 0;
+            this.shuffledList = [...dictionary].sort(() => Math.random() - 0.5);
+            
+            this.switchScreen('game-screen');
+            this.renderQuestion();
+        },
+
+        renderQuestion() {
+            this.isAnswered = false;
+            const q = this.shuffledList[this.currentIdx];
+            
+            // UI элементы
+            document.getElementById('progress-text').innerText = `Вопрос ${this.currentIdx + 1} из ${this.shuffledList.length}`;
+            document.getElementById('es-phrase').innerText = q.es;
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('feedback-msg').innerText = '';
+            document.getElementById('correct-answer-info').innerText = '';
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            // Генерируем варианты (1 правильный + 3 случайных)
+            const options = this.getRandomOptions(q.ru);
+            
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option animate';
+                btn.innerText = opt;
+                btn.onclick = () => this.checkAnswer(btn, opt, q.ru);
+                container.appendChild(btn);
+            });
+        },
+
+        getRandomOptions(correct) {
+            const others = dictionary
+                .map(i => i.ru)
+                .filter(i => i !== correct)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+            
+            return [correct, ...others].sort(() => Math.random() - 0.5);
+        },
+
+        checkAnswer(btn, selected, correct) {
+            if (this.isAnswered) return;
+            this.isAnswered = true;
+
+            const msg = document.getElementById('feedback-msg');
+            const info = document.getElementById('correct-answer-info');
+            const nextBtn = document.getElementById('next-btn');
+            const allBtns = document.querySelectorAll('.btn-option');
+
+            if (selected === correct) {
+                this.score++;
+                btn.classList.add('correct');
+                msg.innerText = 'Верно!';
+                msg.className = 'feedback-msg correct-text';
+            } else {
+                btn.classList.add('wrong');
+                msg.innerText = 'Неправильно';
+                msg.className = 'feedback-msg wrong-text';
+                info.innerText = `Правильный ответ: ${correct}`;
+                
+                // Подсвечиваем правильный для обучения
+                allBtns.forEach(b => {
+                    if (b.innerText === correct) b.classList.add('correct');
+                });
+            }
+
+            nextBtn.disabled = false;
+        },
+
+        next() {
+            this.currentIdx++;
+            if (this.currentIdx < this.shuffledList.length) {
+                this.renderQuestion();
+            } else {
+                this.showResults();
+            }
+        },
+
+        showResults() {
+            this.switchScreen('result-screen');
+            document.getElementById('final-score').innerText = `${this.score} из ${this.shuffledList.length}`;
+            
+            const resultMsg = document.getElementById('result-text');
+            const percent = (this.score / dictionary.length) * 100;
+            
+            if (percent === 100) resultMsg.innerText = "¡Excelente! Идеальный результат!";
+            else if (percent >= 70) resultMsg.innerText = "Muy bien! Вы отлично справились!";
+            else resultMsg.innerText = "Хорошая попытка! Попробуем еще раз?";
+        },
+
+        switchScreen(screenId) {
+            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+            const active = document.getElementById(screenId);
+            active.classList.remove('hidden');
+            active.classList.add('animate');
+        }
+    };
+</script>
+</body>
+</html>
